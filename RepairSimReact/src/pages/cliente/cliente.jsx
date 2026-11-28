@@ -8,7 +8,7 @@ const BALAO_FIM = 9;
 
 // O vídeo NÃO repete: ele para (congela) nos últimos milissegundos e o cliente fica parado no balcão.
 // A música dos casos (musica_casos) agora toca no MusicaGlobal, durante todos os casos, e continua com o vídeo congelado.
-const CONGELAR_NO_SEGUNDO = 8.9;     // null = congela no ÚLTIMO quadro. Ex.: 8.8 congela com o balão ainda na tela.
+const CONGELAR_NO_SEGUNDO = 8.9;      // 8.9 = congela com o balão ainda na tela (null = congela no ÚLTIMO quadro, que já não tem balão)
 const MARGEM_ULTIMO_QUADRO = 0.04;    // segundos antes do fim (últimos milissegundos)
 
 function Cliente() {
@@ -98,6 +98,17 @@ function Cliente() {
     }
   }
 
+  // O ajudante (o personagem de preto) conta ao técnico o que o cliente disse.
+  // O balão e a Ordem de Serviço mostram EXATAMENTE este mesmo texto.
+  const nomeCliente = desafioAtual.cliente;
+  const falaDoCliente = desafioAtual.descricao;
+
+  // letras menores para falas maiores, para o texto sempre caber dentro do balão
+  const tamanhoDaFala = (nomeCliente.length + falaDoCliente.length) <= 110 ? 1.7
+    : (nomeCliente.length + falaDoCliente.length) <= 190 ? 1.35
+    : (nomeCliente.length + falaDoCliente.length) <= 260 ? 1.12
+    : 1;
+
   return (
     <div className={styles.container}>
 
@@ -119,14 +130,16 @@ function Cliente() {
           />
 
           {mostrarTexto && (
-            <div className={styles.textoBalao}>
-              {desafioAtual.descricao}
+            <div className={styles.textoBalao} style={{ fontSize: `max(10px, ${tamanhoDaFala}cqw)` }}>
+              <span>
+                <strong>Nosso cliente {nomeCliente} disse:</strong> “{falaDoCliente}”
+              </span>
             </div>
           )}
         </div>
 
         <div className={styles.falaMobile}>
-          {desafioAtual.descricao}
+          <strong>Nosso cliente {nomeCliente} disse:</strong> “{falaDoCliente}”
         </div>
 
         <button
@@ -169,11 +182,20 @@ function Cliente() {
               <div className={styles.secaoInfo}>
                 <h4>{desafioAtual.titulo}</h4>
                 <p>
-                  <strong>Sintomas:</strong> {desafioAtual.descricao}
+                  <strong>Nosso cliente {nomeCliente} disse:</strong> “{falaDoCliente}”
                 </p>
               </div>
 
               <div className={styles.acoes}>
+
+                {/* Voltar: fecha esta janela e volta para o balão de fala (para ler a fala de novo) */}
+                <button
+                  type="button"
+                  className={styles.btnVoltar}
+                  onClick={() => setIsModalOpen(false)}
+                >
+                  Voltar
+                </button>
 
                 <button
                   className={styles.btnCancelar}

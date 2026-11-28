@@ -127,7 +127,7 @@ exports.listarEtapas = async (req, res) => {
 
     try {
         const [desafios] = await conexao.promise().query(
-            "select id_desafio, dificuldade, pc_inicial, desliga_sozinho_segundos from desafios where id_desafio = ?",
+            "select id_desafio, dificuldade, pc_inicial, desliga_sozinho_segundos, mensagem_desliga_sozinho from desafios where id_desafio = ?",
             [idDesafio]
         );
 
@@ -153,7 +153,8 @@ exports.listarEtapas = async (req, res) => {
             //desliga sozinho por superaquecimento depois de alguns segundos). null = não desliga sozinho.
             config: {
                 pc_inicial: desafios[0].pc_inicial,
-                desliga_sozinho_segundos: desafios[0].desliga_sozinho_segundos
+                desliga_sozinho_segundos: desafios[0].desliga_sozinho_segundos,
+                mensagem_desliga_sozinho: desafios[0].mensagem_desliga_sozinho //texto mostrado quando o PC desliga sozinho
             },
             etapas
         });

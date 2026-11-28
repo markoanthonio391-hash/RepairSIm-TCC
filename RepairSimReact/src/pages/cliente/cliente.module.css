@@ -36,6 +36,20 @@
 .btnAceitar:hover {
   background-color: #218838 !important;
 }
+.btnVoltar {
+  background-color: #6c757d !important;
+  color: white !important;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-right: auto; /* fica à esquerda; Cancelar e Aceitar ficam à direita */
+}
+.btnVoltar:hover {
+  background-color: #5a6268 !important;
+}
 
 .aprovado {
   background-color: #d4edda !important;
