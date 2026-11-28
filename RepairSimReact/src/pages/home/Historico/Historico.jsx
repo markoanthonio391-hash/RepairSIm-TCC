@@ -2,7 +2,11 @@ import styles from './Historico.module.css';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { API_URL, lerUsuario, limparSessao } from '../../../services/auth';
+import { ganharConquista } from '../../../utils/ganharConquista';
 import Estrelas from '../../../components/Estrelas';
+
+const META_SEGUNDOS_10MIN = 600;
+const CHAVE_PLANTAO_HISTORICO_DISPARADO = 'repairsim_plantao_10min_historico_v1';
 
 function formatarData(valor) {
   const data = new Date(valor);
@@ -16,6 +20,62 @@ function formatarTempo(segundos) {
   const m = Math.floor(total / 60);
   const s = String(total % 60).padStart(2, '0');
   return `${m}:${s}`;
+}
+
+function normalizarDificuldade(dificuldade) {
+  const limpa = String(dificuldade || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+  if (limpa === 'medio') return 'Medio';
+  if (limpa === 'dificil') return 'Dificil';
+  if (limpa === 'facil') return 'Facil';
+  return null;
+}
+
+function obterIdUsuario(usuario) {
+  const id = usuario?.id_usuario ?? usuario?.id;
+  return id ? String(id) : null;
+}
+
+async function verificarPlantao10MinNoHistorico(partidas, usuario) {
+  const idUsuario = obterIdUsuario(usuario);
+  if (!idUsuario || !Array.isArray(partidas) || partidas.length === 0) return;
+
+  const totaisPorDificuldade = { Facil: 0, Medio: 0, Dificil: 0 };
+
+  for (const partida of partidas) {
+    const dif = normalizarDificuldade(partida?.dificuldade);
+    const seg = Number(partida?.tempo_segundos || 0);
+    if (dif && Number.isFinite(seg) && seg > 0) {
+      totaisPorDificuldade[dif] += seg;
+    }
+  }
+
+  const totalSegundos =
+    totaisPorDificuldade.Facil +
+    totaisPorDificuldade.Medio +
+    totaisPorDificuldade.Dificil;
+
+  if (totalSegundos < META_SEGUNDOS_10MIN) return;
+
+  const chaveFlag = `${CHAVE_PLANTAO_HISTORICO_DISPARADO}:${idUsuario}`;
+  try {
+    if (window.localStorage.getItem(chaveFlag) === 'true') return;
+  } catch {
+    // ignora erro de armazenamento local
+  }
+
+  const resposta = await ganharConquista('PLANTAO_10MIN', 'Plantão de 10 Minutos');
+  if (resposta) {
+    try {
+      window.localStorage.setItem(chaveFlag, 'true');
+    } catch {
+      // ignora erro de armazenamento local
+    }
+  }
 }
 
 // nomes com acento para mostrar na tela (no banco ficam sem acento)
@@ -58,7 +118,9 @@ function Historico() {
         }
         const data = await response.json();
         if (response.ok) {
-          setPartidas(data.partidas || []);
+          const listaPartidas = data.partidas || [];
+          setPartidas(listaPartidas);
+          verificarPlantao10MinNoHistorico(listaPartidas, usuario);
         } else {
           setError(data.mensagem || 'Não foi possível carregar o histórico.');
         }

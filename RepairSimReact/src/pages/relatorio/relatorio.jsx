@@ -8,18 +8,28 @@ import { useNavigate, useParams } from "react-router-dom";
 import "./Relatorio.css";
 
 import { useJogo } from "../../context/JogoContext";
+import { lerUsuario } from "../../services/auth";
 import { ganharConquista } from "../../utils/ganharConquista";
 
 // pausa a música de fundo enquanto um vídeo (que tem som próprio) está tocando
 import { usePausarMusica } from "../../audio/musicaControle";
 
-const CHAVE_RELATORIOS_DETALHADOS = "repairsim_relatorios_detalhados_count";
-const CHAVE_DETALHISTA_DISPARADA = "repairsim_detalhista_oficina_disparada";
+const CHAVE_RELATORIOS_DETALHADOS = "repairsim_relatorios_detalhados_count_v1";
+const CHAVE_DETALHISTA_DISPARADA = "repairsim_detalhista_oficina_disparada_v1";
 const META_RELATORIOS_DETALHADOS = 5;
 
-function lerContadorRelatoriosDetalhados() {
+function chavePorUsuario(chaveBase) {
+  const usuario = lerUsuario();
+  if (!usuario?.id_usuario) {
+    return null;
+  }
+  return `${chaveBase}:${usuario.id_usuario}`;
+}
+
+function lerContadorRelatoriosDetalhados(chaveContador) {
+  if (!chaveContador) return 0;
   try {
-    const bruto = localStorage.getItem(CHAVE_RELATORIOS_DETALHADOS);
+    const bruto = localStorage.getItem(chaveContador);
     const numero = Number(bruto);
     return Number.isFinite(numero) && numero > 0 ? Math.floor(numero) : 0;
   } catch {
@@ -27,7 +37,7 @@ function lerContadorRelatoriosDetalhados() {
   }
 }
 
-function registrarConquistasRelatorio(quantidadeItensSelecionados) {
+async function registrarConquistasRelatorio(quantidadeItensSelecionados) {
   ganharConquista("RELATORIO_ENTREGUE", "Relatório Entregue");
 
   const itensEscolhidos = Number(quantidadeItensSelecionados) || 0;
@@ -35,28 +45,36 @@ function registrarConquistasRelatorio(quantidadeItensSelecionados) {
     return;
   }
 
-  const novoTotal = lerContadorRelatoriosDetalhados() + 1;
+  const chaveContador = chavePorUsuario(CHAVE_RELATORIOS_DETALHADOS);
+  const chaveFlag = chavePorUsuario(CHAVE_DETALHISTA_DISPARADA);
+  if (!chaveContador || !chaveFlag) {
+    return;
+  }
+
+  const novoTotal = lerContadorRelatoriosDetalhados(chaveContador) + 1;
 
   try {
-    localStorage.setItem(CHAVE_RELATORIOS_DETALHADOS, String(novoTotal));
+    localStorage.setItem(chaveContador, String(novoTotal));
   } catch {
     // ignora erro de armazenamento local
   }
 
   let jaDisparou = false;
   try {
-    jaDisparou = localStorage.getItem(CHAVE_DETALHISTA_DISPARADA) === "true";
+    jaDisparou = localStorage.getItem(chaveFlag) === "true";
   } catch {
     jaDisparou = false;
   }
 
   if (novoTotal >= META_RELATORIOS_DETALHADOS && !jaDisparou) {
-    try {
-      localStorage.setItem(CHAVE_DETALHISTA_DISPARADA, "true");
-    } catch {
-      // ignora erro de armazenamento local
+    const resposta = await ganharConquista("DETALHISTA_OFICINA", "Detalhista da Oficina");
+    if (resposta) {
+      try {
+        localStorage.setItem(chaveFlag, "true");
+      } catch {
+        // ignora erro de armazenamento local
+      }
     }
-    ganharConquista("DETALHISTA_OFICINA", "Detalhista da Oficina");
   }
 }
 
