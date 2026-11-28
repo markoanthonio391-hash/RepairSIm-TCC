@@ -34,6 +34,14 @@ function urlImagem(imagem) {
     return `${API}${imagem.caminho_imagem}`;
 }
 
+function normalizarDificuldade(dificuldade) {
+    return String(dificuldade || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+}
+
 function CasoEtapas() {
     const navigate = useNavigate();
     const { jogatina, getDesafioAtual, adicionarPontos, registrarErroDesafio } = useJogo();
@@ -459,10 +467,15 @@ function CasoEtapas() {
             setRespostaFinalizada(true);
             setCategoriaAberta(false);
 
-            // Conquista "Técnico Iniciante": mesma regra que o Diego colocou no CasoPadrao (caso fácil concluído).
-            // Os casos fáceis agora abrem este componente, então o gatilho precisa estar aqui também.
-            if (desafioAtual?.dificuldade === "Facil") {
+            // Conquistas por dificuldade concluída (Fácil, Médio e Difícil)
+            // O backend já verifica automaticamente se as 3 foram concluídas para liberar MESTRE_MUNDOS.
+            const difNorm = normalizarDificuldade(desafioAtual?.dificuldade || jogatina?.dificuldade);
+            if (difNorm === "facil") {
                 ganharConquista("TECNICO_INICIANTE", "Técnico Iniciante");
+            } else if (difNorm === "medio") {
+                ganharConquista("DIAGNOSTICO_MEDIO", "Diagnóstico Intermediário");
+            } else if (difNorm === "dificil") {
+                ganharConquista("ESPECIALISTA_BANCADA", "Especialista de Bancada");
             }
 
             if (modoUltimaEtapa === "software") {
