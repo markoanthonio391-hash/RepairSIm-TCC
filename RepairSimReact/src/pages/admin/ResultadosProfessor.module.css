@@ -1,23 +1,75 @@
-.pagina { min-height: 100vh; background: rgb(1, 0, 44); color: #fff; font-family: Unispace, monospace; padding: 24px 16px 64px; box-sizing: border-box; }
-.conteudo { max-width: 1100px; margin: 0 auto; }
-.titulo { text-align: center; margin: 8px 0 20px; }
+/* sem background: o FundoAnimado (fixo, z-index -1) aparece por trás; o fundo da página vem do body */
+.pagina { min-height: 100vh; color: var(--t-texto, #fff); font-family: Unispace, monospace; padding: 24px 16px 64px; box-sizing: border-box; position: relative; }
+.conteudo { max-width: 1100px; margin: 0 auto; position: relative; }
+.titulo { text-align: center; margin: 8px 0 20px; text-shadow: 0 0 12px var(--t-glow-node, rgba(120,190,255,0.9)); }
 .barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
 .barra select { font-family: inherit; font-size: 1rem; padding: 8px; border-radius: 6px; border: 1px solid #7dd3fc; background: #0b0a3a; color: #fff; max-width: 100%; }
 .botao { font-family: inherit; font-size: 0.95rem; padding: 8px 14px; border-radius: 8px; border: 2px solid #22c55e; background: green; color: #fff; cursor: pointer; }
 .botao:disabled { opacity: 0.5; cursor: not-allowed; }
 .botaoVoltar { border-color: #7dd3fc; background: #3a4a5c; }
+
 .resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.cartao { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(125, 211, 252, 0.35); border-radius: 10px; padding: 12px; text-align: center; }
+.cartao { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(125, 211, 252, 0.35); border-radius: 10px; padding: 12px; text-align: center; backdrop-filter: blur(4px); }
 .cartao strong { display: block; font-size: 1.5rem; margin-top: 4px; }
-.tabelaBox { overflow-x: auto; }
+
+.tabelaBox { overflow-x: auto; background: rgba(1, 0, 44, 0.55); border: 1px solid rgba(125, 211, 252, 0.25); border-radius: 10px; backdrop-filter: blur(4px); }
 .tabela { width: 100%; border-collapse: collapse; min-width: 860px; }
 .tabela th, .tabela td { padding: 8px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.15); text-align: left; vertical-align: top; }
 .tabela th { color: #7dd3fc; font-weight: 700; }
+.tabela tbody tr:hover { background: rgba(125, 211, 252, 0.08); }
 .interrompida { background: rgba(250, 204, 21, 0.1); }
+
 .etiqueta { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; margin-left: 6px; border: 1px solid #facc15; color: #facc15; }
 .etiquetaOk { border-color: #86efac; color: #86efac; }
 .etiquetaAndamento { border-color: #7dd3fc; color: #7dd3fc; }
-.detalhe td { background: rgba(0, 0, 0, 0.25); }
+.etiquetaErro { border-color: #ff8a8a; color: #ff8a8a; }
+
 .erro { color: #ff8a8a; margin: 8px 0; }
 .ajuda { font-size: 0.85rem; opacity: 0.8; }
 .linkBotao { background: none; border: none; color: #7dd3fc; font-family: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
+
+/* ---------- Modal ---------- */
+.fundoModal { position: fixed; inset: 0; z-index: 1000; background: rgba(0, 0, 20, 0.7); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px; animation: aparecer 0.18s ease-out; }
+.modal { width: 100%; max-width: 720px; max-height: 90vh; max-height: 90dvh; overflow-y: auto; box-sizing: border-box; padding: 20px; background: rgb(1, 0, 44); color: #fff; border: 2px solid #7dd3fc; border-radius: 14px; box-shadow: 0 0 24px rgba(47, 123, 255, 0.45); animation: subir 0.2s ease-out; }
+.modalTopo { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.modalTitulo { margin: 0; }
+.modalX { background: none; border: 1px solid #7dd3fc; color: #7dd3fc; width: 34px; height: 34px; border-radius: 8px; font-family: inherit; font-size: 1rem; cursor: pointer; flex-shrink: 0; }
+.modalStatus { margin: 12px 0; }
+.modalResumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.modalResumo .cartao strong { font-size: 1.1rem; }
+.modalSubtitulo { color: #7dd3fc; margin: 8px 0; }
+.listaCasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.caso { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(125, 211, 252, 0.3); border-radius: 8px; padding: 10px 12px; }
+.casoTitulo { font-weight: 700; margin-bottom: 6px; }
+.casoInfo { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 0.9rem; }
+.casoInfo .etiqueta { margin-left: 0; }
+.modalRodape { display: flex; justify-content: flex-end; margin-top: 16px; }
+
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+@keyframes subir { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* ---------- Tema claro ---------- */
+:global(html[data-tema='claro']) .barra select { background: #fff; color: #0A192F; border-color: #0b63c4; }
+:global(html[data-tema='claro']) .cartao { background: rgba(255, 255, 255, 0.75); border-color: rgba(11, 99, 196, 0.35); }
+:global(html[data-tema='claro']) .tabelaBox { background: rgba(255, 255, 255, 0.7); border-color: rgba(11, 99, 196, 0.3); }
+:global(html[data-tema='claro']) .tabela th { color: #0b63c4; }
+:global(html[data-tema='claro']) .tabela th,
+:global(html[data-tema='claro']) .tabela td { border-bottom-color: rgba(10, 25, 47, 0.15); }
+:global(html[data-tema='claro']) .tabela tbody tr:hover { background: rgba(11, 99, 196, 0.08); }
+:global(html[data-tema='claro']) .interrompida { background: rgba(250, 204, 21, 0.22); }
+:global(html[data-tema='claro']) .etiqueta { border-color: #a16207; color: #a16207; }
+:global(html[data-tema='claro']) .etiquetaOk { border-color: #15803d; color: #15803d; }
+:global(html[data-tema='claro']) .etiquetaAndamento { border-color: #0b63c4; color: #0b63c4; }
+:global(html[data-tema='claro']) .etiquetaErro { border-color: #b91c1c; color: #b91c1c; }
+:global(html[data-tema='claro']) .erro { color: #b91c1c; }
+:global(html[data-tema='claro']) .linkBotao { color: #0b63c4; }
+:global(html[data-tema='claro']) .titulo { text-shadow: none; }
+:global(html[data-tema='claro']) .fundoModal { background: rgba(10, 25, 47, 0.45); }
+:global(html[data-tema='claro']) .modal { background: #f3f9ff; color: #0A192F; border-color: #0b63c4; box-shadow: 0 0 24px rgba(11, 99, 196, 0.25); }
+:global(html[data-tema='claro']) .modalX { color: #0b63c4; border-color: #0b63c4; }
+:global(html[data-tema='claro']) .modalSubtitulo { color: #0b63c4; }
+:global(html[data-tema='claro']) .caso { background: rgba(255, 255, 255, 0.9); border-color: rgba(11, 99, 196, 0.3); }
+
+/* ---------- Efeitos de animação (Configurações) ---------- */
+:global(html[data-efeito-fundo='desligado']) .fundoModal,
+:global(html[data-efeito-fundo='desligado']) .modal { animation: none; }

@@ -1,9 +1,10 @@
 import styles from './Historico.module.css';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { API_URL, lerUsuario, limparSessao } from '../../../services/auth';
 import { ganharConquista } from '../../../utils/ganharConquista';
 import Estrelas from '../../../components/Estrelas';
+import FundoAnimado from '../../../components/FundoAnimado';
 
 const META_SEGUNDOS_10MIN = 600;
 const CHAVE_PLANTAO_HISTORICO_DISPARADO = 'repairsim_plantao_10min_historico_v1';
@@ -82,6 +83,15 @@ async function verificarPlantao10MinNoHistorico(partidas, usuario) {
 const ROTULO_DIFICULDADE = { Facil: 'Fácil', Medio: 'Médio', Dificil: 'Difícil' };
 const rotuloDificuldade = (d) => ROTULO_DIFICULDADE[d] ?? d;
 
+// cor da etiqueta de dificuldade (o banco guarda sem acento; normaliza para não errar)
+function classeDificuldade(d) {
+  const chave = normalizarDificuldade(d);
+  if (chave === 'Facil') return styles.etiquetaFacil;
+  if (chave === 'Medio') return styles.etiquetaMedio;
+  if (chave === 'Dificil') return styles.etiquetaDificil;
+  return '';
+}
+
 function Historico() {
   const navigate = useNavigate();
   const usuario = useMemo(lerUsuario, []);
@@ -90,7 +100,7 @@ function Historico() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filtro, setFiltro] = useState('todas');
-  const [particulas, setParticulas] = useState([]);
+  const [tentativa, setTentativa] = useState(0); // aumenta ao clicar em "tentar de novo"
 
   // Sem conta logada: volta para o login
   useEffect(() => {
@@ -136,24 +146,9 @@ function Historico() {
 
     carregar();
     return () => controller.abort();
-  }, [usuario, navigate]);
+  }, [usuario, navigate, tentativa]);
 
-  // Partículas de fundo (mesma fórmula das outras telas)
-  useEffect(() => {
-    const novas = Array.from({ length: 40 }).map((_, i) => {
-      const size = Math.random() * 2.2 + 1;
-      return {
-        id: i,
-        width: `${size}px`,
-        height: `${size}px`,
-        left: `${Math.random() * 100}vw`,
-        top: `${Math.random() * 100}vh`,
-        animationDuration: `${(Math.random() * 3 + 2).toFixed(2)}s`,
-        animationDelay: `${(Math.random() * 4).toFixed(2)}s`,
-      };
-    });
-    setParticulas(novas);
-  }, []);
+  const tentarDeNovo = useCallback(() => setTentativa((n) => n + 1), []);
 
   const dificuldades = useMemo(
     () => [...new Set(partidas.map((p) => p.dificuldade).filter(Boolean))],
@@ -180,44 +175,7 @@ function Historico() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.stage} aria-hidden="true">
-        <div className={styles.grid}></div>
-        <div className={`${styles.hex} ${styles.bl}`}></div>
-        <div className={`${styles.hex} ${styles.tr}`}></div>
-
-        <svg className={styles.circuits} viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-          <path className={styles['circuit-line']} d="M -20,20 L 60,20 L 130,90 L 300,90 L 340,130" />
-          <path className={`${styles['circuit-line']} ${styles.bright}`} d="M -20,110 L 40,110 L 100,170 L 260,170 L 300,210" />
-          <path className={styles['circuit-line']} d="M -20,220 L 70,220 L 150,300 L 360,300 L 420,360" />
-          <path className={`${styles['circuit-line']} ${styles.bright}`} d="M 1620,560 L 1500,560 L 1440,500 L 1300,500 L 1230,570 L 1130,570" />
-          <path className={styles['circuit-line']} d="M 1620,660 L 1520,660 L 1460,600 L 1350,600 L 1300,650" />
-          <path className={styles['circuit-line']} d="M 1620,780 L 1480,780 L 1420,720 L 1330,720 L 1280,770 L 1160,770" />
-
-          <circle className={`${styles.node} ${styles.pulse}`} cx="130" cy="90" r="3" style={{ animationDelay: '0.4s' }} />
-          <circle className={`${styles.node} ${styles.pulse}`} cx="260" cy="170" r="3" style={{ animationDelay: '0.3s' }} />
-          <circle className={`${styles.node} ${styles.pulse}`} cx="360" cy="300" r="3" style={{ animationDelay: '1.4s' }} />
-          <circle className={`${styles.node} ${styles.pulse}`} cx="1300" cy="500" r="3" style={{ animationDelay: '0.9s' }} />
-          <circle className={`${styles.node} ${styles.pulse}`} cx="1350" cy="600" r="3" style={{ animationDelay: '0.5s' }} />
-          <circle className={`${styles.node} ${styles.pulse}`} cx="1420" cy="720" r="3" style={{ animationDelay: '0.7s' }} />
-        </svg>
-
-        <div className={styles.particlesContainer}>
-          {particulas.map((p) => (
-            <div
-              key={p.id}
-              className={styles.particle}
-              style={{
-                top: p.top,
-                left: p.left,
-                width: p.width,
-                height: p.height,
-                animationDelay: p.animationDelay,
-                animationDuration: p.animationDuration,
-              }}
-            />
-          ))}
-        </div>
-      </div>
+      <FundoAnimado />
 
       <main className={styles.panel}>
         <header className={styles.header}>
@@ -230,12 +188,15 @@ function Historico() {
           </button>
         </header>
 
-        {loading && <p className={styles.message}>Carregando partidas...</p>}
+        {loading && <p className={styles.message} role="status">Carregando partidas...</p>}
 
         {!loading && error && (
-          <p className={`${styles.message} ${styles.error}`} role="alert">
-            {error}
-          </p>
+          <div className={styles.errorBox} role="alert">
+            <p className={styles.error}>{error}</p>
+            <button type="button" className={styles.backButton} onClick={tentarDeNovo}>
+              Tentar de novo
+            </button>
+          </div>
         )}
 
         {!loading && !error && partidas.length === 0 && (
@@ -250,15 +211,15 @@ function Historico() {
         {!loading && !error && partidas.length > 0 && (
           <>
             <dl className={styles.summary}>
-              <div>
+              <div className={styles.card}>
                 <dt>Partidas</dt>
                 <dd>{resumo.total}</dd>
               </div>
-              <div>
+              <div className={styles.card}>
                 <dt>Melhor pontuação</dt>
                 <dd className={styles.highlight}>{resumo.melhor}</dd>
               </div>
-              <div>
+              <div className={styles.card}>
                 <dt>Média</dt>
                 <dd>{resumo.media}</dd>
               </div>
@@ -279,38 +240,53 @@ function Historico() {
                   </option>
                 ))}
               </select>
+              <span className={styles.contagem} aria-live="polite">
+                {visiveis.length} de {partidas.length} partida(s)
+              </span>
             </div>
 
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Data</th>
-                    <th>Dificuldade</th>
-                    <th>Pontuação</th>
-                    <th>Estrelas</th>
-                    <th>Casos</th>
-                    <th>Erros</th>
-                    <th>Tempo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visiveis.map((p) => (
-                    <tr key={p.id}>
-                      <td>{formatarData(p.data_partida)}</td>
-                      <td>{rotuloDificuldade(p.dificuldade)}</td>
-                      <td className={Number(p.pontuacao) === resumo.melhor ? styles.highlight : ''}>
-                        {p.pontuacao}
-                      </td>
-                      <td><Estrelas valor={p.estrelas} /></td>
-                      <td>{p.casos}</td>
-                      <td>{p.erros}</td>
-                      <td>{formatarTempo(p.tempo_segundos)}</td>
+            {visiveis.length === 0 ? (
+              <p className={styles.message}>Nenhuma partida nesta dificuldade ainda.</p>
+            ) : (
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th scope="col">Data</th>
+                      <th scope="col">Dificuldade</th>
+                      <th scope="col">Pontuação</th>
+                      <th scope="col">Estrelas</th>
+                      <th scope="col">Casos</th>
+                      <th scope="col">Erros</th>
+                      <th scope="col">Tempo</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {visiveis.map((p) => {
+                      const melhor = Number(p.pontuacao) === resumo.melhor;
+                      return (
+                        <tr key={p.id} className={melhor ? styles.melhorLinha : ''}>
+                          <td>{formatarData(p.data_partida)}</td>
+                          <td>
+                            <span className={`${styles.etiqueta} ${classeDificuldade(p.dificuldade)}`}>
+                              {rotuloDificuldade(p.dificuldade)}
+                            </span>
+                          </td>
+                          <td className={melhor ? styles.highlight : ''}>
+                            {p.pontuacao}
+                            {melhor && <span className={styles.recorde}>recorde</span>}
+                          </td>
+                          <td><Estrelas valor={p.estrelas} /></td>
+                          <td>{p.casos}</td>
+                          <td>{p.erros}</td>
+                          <td>{formatarTempo(p.tempo_segundos)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </>
         )}
       </main>
