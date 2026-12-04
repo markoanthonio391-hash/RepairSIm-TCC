@@ -1,68 +1,3 @@
-/* .container{
-    background-color: #0A192F;
-    
-    align-items: center;
-    justify-content: center;
-    width: 100vw;
-    min-height: 100vh;
-    overflow: hidden;
-}
-
-.input{
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    align-items:center;
-    justify-content: center;
-    width: clamp(18rem, 2vw, 32rem);
-    height: clamp(2.5rem, 2vh, 6rem);
-    left: clamp(32.3rem, 3vw, 39.7rem); 
-    margin: 12.5px;
-    cursor: pointer;
-    border-radius: 150px;
-    padding: 0px 0px;
-    border: 1px solid black;
-}
-
-.terms{
-    color: white;
-    font-family: Arial, sans-serif;
-    font-style: italic;
-    font-size: 12px;
-}
-
-.containerTerms{
-    justify-content: inline;
-    align-items: inline;
-    width: 100vw;
-    height: 30vh;
-    flex-direction: row;
-}
-
-.styleButton{
-    font-family: Unispace, monospace;
-    font-size: 16px;
-    border-radius: 15px;
-    position: relative;
-    width: clamp(8.5rem, 2vw, 12rem);
-    height: clamp(2rem, 2vh, 4rem);
-    border: none;
-    margin: 5.3px;
-    justify-content: center;
-    align-items: center;
-    flex-direction: row;
-    left: clamp(32.8rem, 2vw, 32.6rem);
-    bottom: clamp(10.3rem, 2vw, 12rem);
-}
-.confirmarButton{
-    background-color: #009dff;
-    color: black;
-}
-.cancelarButton{
-    background-color: #ff0000;
-    color: black;
-} */
-
 .page{
     position: relative;
     display: flex;
@@ -278,6 +213,11 @@
     transform: scale(1.02);
 }
 
+.cancelarButton:disabled{
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 /* =====================================================================
    ANIMAÇÕES DO CARD DE CADASTRO
    ===================================================================== */
@@ -417,6 +357,208 @@
     to   { background-position: 250% 50%; }
 }
 
+/* =====================================================================
+   CAIXA FLUTUANTE DE CADASTRO BEM-SUCEDIDO
+   Fica fixa no topo, acima de tudo. Dura --tempo-aviso e depois sai em
+   --tempo-saida (os dois valores vêm do Cadastro.jsx).
+   ===================================================================== */
+.toast{
+    --toast-cor: #3ddc97;
+    --toast-glow: rgba(61, 220, 151, 0.45);
+
+    position: fixed;
+    top: calc(1.25rem + env(safe-area-inset-top, 0px));
+    left: 50%;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    width: min(92vw, 25rem);
+    padding: 0.9rem 1.1rem 1.1rem;
+    box-sizing: border-box;
+    overflow: hidden;
+    border-radius: 14px;
+    background: rgba(6, 18, 40, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--toast-cor);
+    box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.5),
+        0 0 18px var(--toast-glow),
+        inset 0 0 18px color-mix(in srgb, var(--toast-cor) 14%, transparent);
+    /* chanfro no canto, como placa de circuito (igual aos cards de Conquistas) */
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+    transform: translateX(-50%);
+    animation:
+        toastEntrada 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards,
+        toastBrilho 1.6s ease-in-out infinite;
+    user-select: none;
+}
+
+.toastSaindo{
+    animation: toastSaida var(--tempo-saida, 300ms) ease-in forwards;
+}
+
+/* hexágono com o check, o mesmo formato do logo */
+.toastBadge{
+    position: relative;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    color: #031a10;
+    background: var(--toast-cor);
+    clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+    filter: drop-shadow(0 0 6px var(--toast-glow));
+}
+
+.toastBadge svg{
+    width: 1.45rem;
+    height: 1.45rem;
+}
+
+.toastCheck{
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    animation: toastCheck 0.45s 0.25s ease-out forwards;
+}
+
+.toastTexto{
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+    font-family: Unispace, monospace;
+}
+
+.toastTitulo{
+    color: var(--toast-cor);
+    font-size: clamp(0.95rem, 2.4vw, 1.05rem);
+    line-height: 1.2;
+    text-shadow: 0 0 8px var(--toast-glow);
+}
+
+.toastSub{
+    color: #A8B3C7;
+    font-size: clamp(0.75rem, 2vw, 0.85rem);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+/* barra de tempo: esvazia durante o tempo em que a caixa fica visível */
+.toastBarra{
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--toast-cor), #c9ffe6, var(--toast-cor));
+    box-shadow: 0 0 8px var(--toast-cor);
+    transform-origin: left center;
+    animation: toastBarra var(--tempo-aviso, 2200ms) linear forwards;
+}
+
+@keyframes toastEntrada{
+    from { opacity: 0; transform: translate(-50%, -140%) scale(0.92); }
+    to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+@keyframes toastSaida{
+    from { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    to   { opacity: 0; transform: translate(-50%, -60%) scale(0.95); }
+}
+
+@keyframes toastBrilho{
+    0%, 100% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 12px var(--toast-glow), inset 0 0 14px color-mix(in srgb, var(--toast-cor) 10%, transparent); }
+    50%      { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 26px var(--toast-glow), inset 0 0 24px color-mix(in srgb, var(--toast-cor) 20%, transparent); }
+}
+
+@keyframes toastCheck{
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes toastBarra{
+    from { transform: scaleX(1); }
+    to   { transform: scaleX(0); }
+}
+
+/* tema claro */
+:global(html[data-tema='claro']) .toast{
+    --toast-cor: #0f9d63;
+    --toast-glow: rgba(15, 157, 99, 0.3);
+    background: rgba(255, 255, 255, 0.94);
+}
+
+:global(html[data-tema='claro']) .toastSub{ color: #4a6188; }
+:global(html[data-tema='claro']) .toastBadge{ color: #ffffff; }
+
+/* =====================================================================
+   INDICADOR DE FORÇA DA SENHA
+   fraca = vermelho, média = âmbar, forte = verde (com brilho neon)
+   ===================================================================== */
+.forca{
+    --forca-cor: #ff6b6b;
+    margin-top: clamp(0.9rem, 2.5vh, 1.2rem);
+    animation: forcaEntra 0.3s ease-out;
+}
+
+.forcaFraca{ --forca-cor: #ff6b6b; }
+.forcaMedia{ --forca-cor: #ffb84d; }
+.forcaForte{ --forca-cor: #3ddc97; }
+
+@keyframes forcaEntra{
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.forcaBarras{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4rem;
+}
+
+.forcaSeg{
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.12);
+    transition: background 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+}
+
+.forcaSegAceso{
+    background: var(--forca-cor);
+    box-shadow: 0 0 8px var(--forca-cor);
+}
+
+.forcaForte .forcaSegAceso{
+    animation: forcaBrilho 1.8s ease-in-out infinite;
+}
+
+@keyframes forcaBrilho{
+    0%, 100% { box-shadow: 0 0 6px var(--forca-cor); }
+    50%      { box-shadow: 0 0 14px var(--forca-cor), 0 0 22px color-mix(in srgb, var(--forca-cor) 50%, transparent); }
+}
+
+.forcaTexto{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.6rem;
+    margin: 0.5rem 0 0;
+    font-family: Unispace, monospace;
+    font-size: clamp(11px, 2vw, 13px);
+    line-height: 1.4;
+}
+
+.forcaRotulo{
+    color: var(--forca-cor);
+    text-shadow: 0 0 8px color-mix(in srgb, var(--forca-cor) 45%, transparent);
+}
+
+.forcaDica{
+    color: #A8B3C7;
+}
+
 /* 10) Quem prefere menos movimento (configuração do sistema) não vê as animações */
 @media (prefers-reduced-motion: reduce){
     .card,
@@ -427,7 +569,19 @@
     .field,
     .termsRow,
     .confirmarButton,
-    .cancelarButton{
+    .cancelarButton,
+    .toast,
+    .forca,
+    .forcaForte .forcaSegAceso{
         animation: none;
+    }
+
+    .forcaSeg{
+        transition: none;
+    }
+
+    /* a saída da caixa continua, só que sem movimento */
+    .toastSaindo{
+        animation: toastSaida var(--tempo-saida, 300ms) linear forwards;
     }
 }

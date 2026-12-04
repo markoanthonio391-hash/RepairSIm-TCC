@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import FundoAnimado from '../../components/FundoAnimado'; // ajuste o caminho se necessário
 import styles from './Conquistas.module.css';
@@ -39,9 +39,99 @@ const TEXTO_TITULO = 'Conquistas';
 const TEXTO_SUBTITULO = 'Cada reparo bem feito acende um novo ponto na sua bancada.';
 
 // ---------------------------------------------------------------------------
+// Desempenho
+// ---------------------------------------------------------------------------
+// Se, depois que a tela carrega, o navegador ficar abaixo deste FPS, a tela entra
+// em "modo leve": só as decorações contínuas mais pesadas são desligadas.
+// Em computadores que seguram o FPS nada muda. Para desativar: MODO_LEVE_AUTOMATICO = false.
+const MODO_LEVE_AUTOMATICO = true;
+const FPS_MINIMO = 40;
+
+function useModoLeve(ativo) {
+    const [leve, setLeve] = useState(false);
+
+    useEffect(() => {
+        if (!MODO_LEVE_AUTOMATICO || !ativo) return undefined;
+
+        const ESPERA_MS = 1500;  // ignora a animação de entrada dos cards
+        const JANELA_MS = 2000;  // tempo medido
+        const LACUNA_MS = 500;   // quadro muito atrasado = aba em segundo plano: recomeça a medir
+
+        let raf = 0;
+        let cancelado = false;
+        let inicioJanela = 0;
+        let ultimoQuadro = 0;
+        let quadros = 0;
+        const t0 = performance.now();
+
+        function medir(agora) {
+            if (cancelado) return;
+
+            if (ultimoQuadro && agora - ultimoQuadro > LACUNA_MS) {
+                inicioJanela = 0;
+            }
+            ultimoQuadro = agora;
+
+            if (agora - t0 >= ESPERA_MS) {
+                if (!inicioJanela) {
+                    inicioJanela = agora;
+                    quadros = 0;
+                }
+                quadros += 1;
+
+                const decorrido = agora - inicioJanela;
+                if (decorrido >= JANELA_MS) {
+                    const fps = (quadros * 1000) / decorrido;
+                    if (fps < FPS_MINIMO) setLeve(true);
+                    return;
+                }
+            }
+
+            raf = requestAnimationFrame(medir);
+        }
+
+        raf = requestAnimationFrame(medir);
+        return () => {
+            cancelado = true;
+            cancelAnimationFrame(raf);
+        };
+    }, [ativo]);
+
+    return leve;
+}
+
+// Marca cada card com data-fora="true" quando ele sai da tela; o CSS pausa as
+// animações dele. Um único observador serve todos os cards.
+function useObservarCards() {
+    const observador = useRef(null);
+
+    useEffect(() => {
+        if (typeof IntersectionObserver === 'undefined') return undefined;
+
+        const obs = new IntersectionObserver(
+            (entradas) => {
+                for (const e of entradas) {
+                    e.target.dataset.fora = e.isIntersecting ? 'false' : 'true';
+                }
+            },
+            { rootMargin: '120px 0px' }
+        );
+        observador.current = obs;
+        return () => {
+            obs.disconnect();
+            observador.current = null;
+        };
+    }, []);
+
+    return useCallback((el) => {
+        if (el && observador.current) observador.current.observe(el);
+    }, []);
+}
+
+// ---------------------------------------------------------------------------
 // Troféu animado (balança e solta faíscas)
 // ---------------------------------------------------------------------------
-function Trofeu() {
+const Trofeu = memo(function Trofeu() {
     return (
         <svg
             className={styles.trofeuSvg}
@@ -63,12 +153,12 @@ function Trofeu() {
             <circle className={`${styles.faisca} ${styles.faisca2}`} cx="2.5" cy="1.2" r="0.9" fill="#ffffff" stroke="none" />
         </svg>
     );
-}
+});
 
 // ---------------------------------------------------------------------------
 // Título: troféu + letras em onda (mesmo estilo do título da Home)
 // ---------------------------------------------------------------------------
-function TituloConquistas() {
+const TituloConquistas = memo(function TituloConquistas() {
     return (
         <h1 className={styles.titulo}>
             <span className={styles.somenteLeitor}>{TEXTO_TITULO}</span>
@@ -84,12 +174,12 @@ function TituloConquistas() {
             </span>
         </h1>
     );
-}
+});
 
 // ---------------------------------------------------------------------------
 // Subtítulo: cada letra sobe e desce em sequência. Palavras nunca quebram no meio.
 // ---------------------------------------------------------------------------
-function SubtituloConquistas() {
+const SubtituloConquistas = memo(function SubtituloConquistas() {
     let contador = 0;
     return (
         <p className={styles.subtitulo}>
@@ -107,7 +197,7 @@ function SubtituloConquistas() {
             </span>
         </p>
     );
-}
+});
 
 // ---------------------------------------------------------------------------
 // Fundo de circuito dos cards (trilhas + luzes correndo + nós piscando)
@@ -125,7 +215,8 @@ const NOS_CIRCUITO = [
     [230, 32], [210, 24], [250, 112], [230, 116], [134, 60], [288, 84],
 ];
 
-function CircuitoCard() {
+// Não depende de props nem de estado: memo evita refazer as 10 cópias a cada render.
+const CircuitoCard = memo(function CircuitoCard() {
     return (
         <svg
             className={styles.circuito}
@@ -137,6 +228,12 @@ function CircuitoCard() {
                 <g key={i}>
                     <path className={styles.circLinha} d={d} />
                     <path
+                        className={styles.circHalo}
+                        d={d}
+                        pathLength="100"
+                        style={{ '--d': `${i * -0.9}s` }}
+                    />
+                    <path
                         className={styles.circLuz}
                         d={d}
                         pathLength="100"
@@ -145,23 +242,23 @@ function CircuitoCard() {
                 </g>
             ))}
             {NOS_CIRCUITO.map(([x, y], i) => (
-                <circle
-                    key={i}
-                    className={styles.circNo}
-                    cx={x}
-                    cy={y}
-                    r="3"
-                    style={{ '--d': `${i * 0.45}s` }}
-                />
+                <g key={i} className={styles.circNo} style={{ '--d': `${i * 0.45}s` }}>
+                    <circle className={styles.circNoHalo1} cx={x} cy={y} r="8" />
+                    <circle className={styles.circNoHalo2} cx={x} cy={y} r="5.5" />
+                    <circle className={styles.circNoNucleo} cx={x} cy={y} r="3" />
+                </g>
             ))}
         </svg>
     );
-}
+});
 
 export default function Conquistas() {
     const navigate = useNavigate();
     const [conquistasDesbloqueadas, setConquistasDesbloqueadas] = useState([]);
     const [loading, setLoading] = useState(true);
+
+    const leve = useModoLeve(!loading);
+    const observarCard = useObservarCards();
 
     useEffect(() => {
         fetch('http://localhost:3000/api/conquistas/minhas', {
@@ -206,7 +303,7 @@ export default function Conquistas() {
         <>
             <FundoAnimado />
 
-            <main className={styles.page}>
+            <main className={`${styles.page} ${leve ? styles.leve : ''}`}>
                 <div className={styles.container}>
                     <div className={styles.topo}>
                         <button
@@ -244,9 +341,10 @@ export default function Conquistas() {
                                     aria-valuenow={qtdDesbloqueadas}
                                 >
                                     <div className={styles.trilhaFundo} />
-                                    <div className={styles.trilhaPreenchida} style={{ width: `${percentual}%` }}>
-                                        {qtdDesbloqueadas > 0 && <span className={styles.viajante} />}
-                                    </div>
+                                    <div className={styles.trilhaPreenchida} style={{ width: `${percentual}%` }} />
+                                    {qtdDesbloqueadas > 0 && (
+                                        <span className={styles.viajante} style={{ '--p': percentual }} />
+                                    )}
                                     {/* metas: o nó N acende quando N conquistas foram desbloqueadas */}
                                     {listaConquistas.map((c, i) => {
                                         const aceso = i < qtdDesbloqueadas;
@@ -270,11 +368,17 @@ export default function Conquistas() {
                                     return (
                                         <li
                                             key={c.id}
+                                            ref={observarCard}
                                             className={`${styles.card} ${desbloqueada ? styles.cardAberto : ''}`}
                                             style={{ '--i': idx }}
                                         >
                                             {/* fundo de circuito animado */}
                                             <CircuitoCard />
+
+                                            {/* anel de luz que corre pelo perímetro do card */}
+                                            <span className={styles.anel} aria-hidden="true">
+                                                <span className={styles.anelGiro} />
+                                            </span>
 
                                             {/* moldura animada: nós nos cantos + trilha de circuito no chanfro */}
                                             <span className={styles.moldura} aria-hidden="true">
@@ -288,10 +392,13 @@ export default function Conquistas() {
 
                                             <div className={`${styles.iconeWrap} ${desbloqueada ? styles.iconeWrapAberto : ''}`}>
                                                 <div className={`${styles.icone} ${desbloqueada ? '' : styles.iconeFechado}`}>
+                                                    {desbloqueada && <span className={styles.iconeGiro} aria-hidden="true" />}
                                                     <img
                                                         src={c.icone}
                                                         alt=""
                                                         className={`${styles.imagem} ${desbloqueada ? '' : styles.imagemBloqueada}`}
+                                                        loading="lazy"
+                                                        decoding="async"
                                                         onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
                                                     />
                                                     {mostrarCadeado && (
