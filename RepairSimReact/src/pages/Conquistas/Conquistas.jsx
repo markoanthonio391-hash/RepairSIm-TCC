@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import FundoAnimado from '../../components/FundoAnimado'; // ajuste o caminho se necessário
+import styles from './Conquistas.module.css';
 
 // Importando as imagens
 import imgTecnicoIniciante from '../../assets/conquistas/Conquista 1.webp';
@@ -17,23 +19,149 @@ function normalizarCodigo(codigo) {
     return String(codigo || '').trim().toUpperCase();
 }
 
+// Conquistas que continuam bloqueadas (com cadeado) mesmo se o servidor as enviar.
+const BLOQUEADAS_MANUALMENTE = ['CONEXAO_GLOBAL'];
+
+const listaConquistas = [
+    { id: 1, codigo: 'TECNICO_INICIANTE', titulo: 'Técnico Iniciante', descricao: 'Conclua o seu primeiro desafio no modo Fácil.', icone: imgTecnicoIniciante },
+    { id: 2, codigo: 'DIAGNOSTICO_MEDIO', titulo: 'Diagnóstico Intermediário', descricao: 'Complete um caso com sucesso no modo Médio.', icone: imgDiagnosticoMedio },
+    { id: 3, codigo: 'ESPECIALISTA_BANCADA', titulo: 'Especialista de Bancada', descricao: 'Supere os desafios complexos jogando no modo Difícil.', icone: imgEspecialistaBancada },
+    { id: 4, codigo: 'MESTRE_MUNDOS', titulo: 'Mestre dos Três Mundos', descricao: 'Jogue e conclua casos em todas as 3 dificuldades.', icone: imgMestreMundos },
+    { id: 5, codigo: 'RELATORIO_ENTREGUE', titulo: 'Relatório Entregue', descricao: 'Envie o seu primeiro relatório de diagnóstico preenchido.', icone: imgRelatorioEntregue },
+    { id: 6, codigo: 'DETALHISTA_OFICINA', titulo: 'Detalhista da Oficina', descricao: 'Complete 5 relatórios detalhando os componentes utilizados.', icone: imgDetalhistaOficina },
+    { id: 7, codigo: 'PLANTAO_10MIN', titulo: 'Plantão de 10 Minutos', descricao: 'Dedique pelo menos 10 minutos seguidos na bancada de testes.', icone: imgPlantao10Min },
+    { id: 8, codigo: 'MAO_NA_MASSA', titulo: 'Mão na Massa', descricao: 'Abra o painel de ferramentas e interaja com o sistema de montagem.', icone: imgMaoNaMassa },
+    { id: 9, codigo: 'CONEXAO_GLOBAL', titulo: 'Conexão Global', descricao: 'Conclua com sucesso múltiplos casos envolvendo reparos em servidores ou sistemas de rede.', icone: imgConexaoGlobal },
+    { id: 10, codigo: 'AUDITORIA_PERFEITA', titulo: 'Auditoria Perfeita', descricao: 'Finalize um caso no modo Difícil sem cometer erros de montagem.', icone: imgAuditoriaPerfeita },
+];
+
+const TEXTO_TITULO = 'Conquistas';
+const TEXTO_SUBTITULO = 'Cada reparo bem feito acende um novo ponto na sua bancada.';
+
+// ---------------------------------------------------------------------------
+// Troféu animado (balança e solta faíscas)
+// ---------------------------------------------------------------------------
+function Trofeu() {
+    return (
+        <svg
+            className={styles.trofeuSvg}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        >
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" fill="#2fa8e6" />
+            {/* faíscas */}
+            <circle className={styles.faisca} cx="21.5" cy="1.5" r="1.1" fill="#ffffff" stroke="none" />
+            <circle className={`${styles.faisca} ${styles.faisca2}`} cx="2.5" cy="1.2" r="0.9" fill="#ffffff" stroke="none" />
+        </svg>
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Título: troféu + letras em onda (mesmo estilo do título da Home)
+// ---------------------------------------------------------------------------
+function TituloConquistas() {
+    return (
+        <h1 className={styles.titulo}>
+            <span className={styles.somenteLeitor}>{TEXTO_TITULO}</span>
+            <span className={styles.palavra} data-efeito="titulo" aria-hidden="true">
+                <span className={`${styles.item} ${styles.trofeu}`} style={{ '--i': 0 }} data-efeito="icones">
+                    <Trofeu />
+                </span>
+                {TEXTO_TITULO.split('').map((letra, i) => (
+                    <span key={i} className={styles.item} style={{ '--i': i + 1 }}>
+                        {letra}
+                    </span>
+                ))}
+            </span>
+        </h1>
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Subtítulo: cada letra sobe e desce em sequência. Palavras nunca quebram no meio.
+// ---------------------------------------------------------------------------
+function SubtituloConquistas() {
+    let contador = 0;
+    return (
+        <p className={styles.subtitulo}>
+            <span className={styles.somenteLeitor}>{TEXTO_SUBTITULO}</span>
+            <span className={styles.frase} data-efeito="titulo" aria-hidden="true">
+                {TEXTO_SUBTITULO.split(' ').map((palavra, p) => (
+                    <span key={p} className={styles.palavraSub}>
+                        {palavra.split('').map((letra, l) => (
+                            <span key={l} className={styles.letraSub} style={{ '--i': contador++ }}>
+                                {letra}
+                            </span>
+                        ))}
+                    </span>
+                ))}
+            </span>
+        </p>
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Fundo de circuito dos cards (trilhas + luzes correndo + nós piscando)
+// ---------------------------------------------------------------------------
+const TRILHAS_CIRCUITO = [
+    'M0 28 H48 L68 48 H140 L156 32 H230',
+    'M400 22 H330 L312 40 H270 L254 24 H210',
+    'M0 112 H60 L78 94 H150 L166 112 H250',
+    'M400 116 H340 L322 98 H290 L274 116 H230',
+    'M120 0 V20 L134 34 V60',
+    'M300 140 V118 L288 106 V84',
+];
+
+const NOS_CIRCUITO = [
+    [230, 32], [210, 24], [250, 112], [230, 116], [134, 60], [288, 84],
+];
+
+function CircuitoCard() {
+    return (
+        <svg
+            className={styles.circuito}
+            viewBox="0 0 400 140"
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden="true"
+        >
+            {TRILHAS_CIRCUITO.map((d, i) => (
+                <g key={i}>
+                    <path className={styles.circLinha} d={d} />
+                    <path
+                        className={styles.circLuz}
+                        d={d}
+                        pathLength="100"
+                        style={{ '--d': `${i * -0.9}s` }}
+                    />
+                </g>
+            ))}
+            {NOS_CIRCUITO.map(([x, y], i) => (
+                <circle
+                    key={i}
+                    className={styles.circNo}
+                    cx={x}
+                    cy={y}
+                    r="3"
+                    style={{ '--d': `${i * 0.45}s` }}
+                />
+            ))}
+        </svg>
+    );
+}
+
 export default function Conquistas() {
     const navigate = useNavigate();
     const [conquistasDesbloqueadas, setConquistasDesbloqueadas] = useState([]);
     const [loading, setLoading] = useState(true);
-
-    const listaConquistas = [
-        { id: 1, codigo: 'TECNICO_INICIANTE', titulo: 'Técnico Iniciante', descricao: 'Conclua o seu primeiro desafio no modo Fácil.', icone: imgTecnicoIniciante },
-        { id: 2, codigo: 'DIAGNOSTICO_MEDIO', titulo: 'Diagnóstico Intermediário', descricao: 'Complete um caso com sucesso no modo Médio.', icone: imgDiagnosticoMedio },
-        { id: 3, codigo: 'ESPECIALISTA_BANCADA', titulo: 'Especialista de Bancada', descricao: 'Supere os desafios complexos jogando no modo Difícil.', icone: imgEspecialistaBancada },
-        { id: 4, codigo: 'MESTRE_MUNDOS', titulo: 'Mestre dos Três Mundos', descricao: 'Jogue e conclua casos em todas as 3 dificuldades.', icone: imgMestreMundos },
-        { id: 5, codigo: 'RELATORIO_ENTREGUE', titulo: 'Relatório Entregue', descricao: 'Envie o seu primeiro relatório de diagnóstico preenchido.', icone: imgRelatorioEntregue },
-        { id: 6, codigo: 'DETALHISTA_OFICINA', titulo: 'Detalhista da Oficina', descricao: 'Complete 5 relatórios detalhando os componentes utilizados.', icone: imgDetalhistaOficina },
-        { id: 7, codigo: 'PLANTAO_10MIN', titulo: 'Plantão de 10 Minutos', descricao: 'Dedique pelo menos 10 minutos seguidos na bancada de testes.', icone: imgPlantao10Min },
-        { id: 8, codigo: 'MAO_NA_MASSA', titulo: 'Mão na Massa', descricao: 'Abra o painel de ferramentas e interaja com o sistema de montagem.', icone: imgMaoNaMassa },
-        { id: 9, codigo: 'CONEXAO_GLOBAL', titulo: 'Conexão Global', descricao: 'Conclua com sucesso múltiplos casos envolvendo reparos em servidores ou sistemas de rede.', icone: imgConexaoGlobal },
-        { id: 10, codigo: 'AUDITORIA_PERFEITA', titulo: 'Auditoria Perfeita', descricao: 'Finalize um caso no modo Difícil sem cometer erros de montagem.', icone: imgAuditoriaPerfeita },
-    ];
 
     useEffect(() => {
         fetch('http://localhost:3000/api/conquistas/minhas', {
@@ -65,149 +193,134 @@ export default function Conquistas() {
             });
     }, []);
 
+    const estaDesbloqueada = (codigo) => {
+        const norm = normalizarCodigo(codigo);
+        return conquistasDesbloqueadas.includes(norm) && !BLOQUEADAS_MANUALMENTE.includes(norm);
+    };
+
+    const total = listaConquistas.length;
+    const qtdDesbloqueadas = listaConquistas.filter((c) => estaDesbloqueada(c.codigo)).length;
+    const percentual = Math.round((qtdDesbloqueadas / total) * 100);
+
     return (
-        <div style={{ 
-            padding: '40px 20px', 
-            color: '#fff', 
-            textAlign: 'center', 
-            minHeight: '100vh', 
-            background: 'radial-gradient(circle at center, #0a192f 0%, #020b18 100%)',
-            fontFamily: 'sans-serif'
-        }}>
-            <div style={{ maxWidth: '750px', margin: '0 auto' }}>
-                <button 
-                    onClick={() => navigate(-1)} 
-                    style={{ 
-                        padding: '10px 25px', 
-                        marginBottom: '25px', 
-                        cursor: 'pointer', 
-                        background: 'transparent', 
-                        border: '2px solid #00ffff', 
-                        borderRadius: '6px', 
-                        fontWeight: 'bold', 
-                        color: '#00ffff',
-                        boxShadow: '0 0 10px rgba(0, 255, 255, 0.3)',
-                        transition: 'all 0.3s ease'
-                    }}
-                    onMouseOver={(e) => {
-                        e.target.style.background = '#00ffff';
-                        e.target.style.color = '#000';
-                    }}
-                    onMouseOut={(e) => {
-                        e.target.style.background = 'transparent';
-                        e.target.style.color = '#00ffff';
-                    }}
-                >
-                    Voltar
-                </button>
-                
-                <h2 style={{ 
-                    marginBottom: '35px', 
-                    textShadow: '0 0 15px rgba(0, 255, 255, 0.7)', 
-                    fontSize: '32px',
-                    letterSpacing: '1px'
-                }}>
-                    Conquistas do RepairSim
-                </h2>
+        <>
+            <FundoAnimado />
 
-                {loading ? (
-                    <p style={{ color: '#00ffff', fontSize: '18px' }}>Carregando dados de conquistas...</p>
-                ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                        {listaConquistas.map((c) => {
-                            const codigoNorm = normalizarCodigo(c.codigo);
-                            const desbloqueada = conquistasDesbloqueadas.includes(codigoNorm) && codigoNorm !== 'CONEXAO_GLOBAL';
-                            const mostrarCadeado = codigoNorm === 'CONEXAO_GLOBAL';
-
-                            return (
-                                <div key={c.id} style={{ 
-                                    background: desbloqueada ? 'rgba(0, 50, 40, 0.65)' : 'rgba(5, 15, 30, 0.75)', 
-                                    border: desbloqueada ? '2px solid #00ff88' : '2px solid rgba(0, 255, 255, 0.25)', 
-                                    borderRadius: '10px', 
-                                    padding: '18px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '20px',
-                                    textAlign: 'left',
-                                    boxShadow: desbloqueada ? '0 0 15px rgba(0, 255, 136, 0.3)' : '0 0 10px rgba(0, 0, 0, 0.5)',
-                                    transition: 'transform 0.2s ease',
-                                }}>
-                                    <div style={{
-                                        width: '76px',
-                                        height: '76px',
-                                        minWidth: '76px',
-                                        borderRadius: '8px',
-                                        overflow: 'hidden',
-                                        background: '#01060d',
-                                        border: desbloqueada ? '2px solid #00ff88' : '2px solid rgba(0, 255, 255, 0.3)',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        position: 'relative',
-                                        boxShadow: desbloqueada ? '0 0 10px rgba(0,255,136,0.4)' : 'none'
-                                    }}>
-                                        <img 
-                                            src={c.icone} 
-                                            alt={c.titulo} 
-                                            style={{ 
-                                                width: '100%', 
-                                                height: '100%', 
-                                                objectFit: 'cover',
-                                                filter: desbloqueada ? 'none' : 'grayscale(100%) brightness(40%) contrast(120%)'
-                                            }} 
-                                            onError={(e) => { e.target.src = 'https://via.placeholder.com/76'; }}
-                                        />
-                                        {mostrarCadeado && (
-                                            <span
-                                                title="Conquista bloqueada"
-                                                aria-label="Conquista bloqueada"
-                                                style={{
-                                                    position: 'absolute',
-                                                    fontSize: '24px',
-                                                    background: 'rgba(2, 11, 24, 0.75)',
-                                                    borderRadius: '50%',
-                                                    width: '38px',
-                                                    height: '38px',
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center'
-                                                }}
-                                            >
-                                                🔒
-                                            </span>
-                                        )}
-                                    </div>
-                                    <div style={{ flex: 1 }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                                            <h4 style={{ 
-                                                margin: '0 0 6px 0', 
-                                                color: desbloqueada ? '#00ff88' : '#00ffff', 
-                                                fontSize: '18px',
-                                                textShadow: desbloqueada ? '0 0 8px rgba(0,255,136,0.5)' : '0 0 8px rgba(0,255,255,0.3)'
-                                            }}>
-                                                {c.titulo}
-                                            </h4>
-                                            <span style={{ 
-                                                fontSize: '12px', 
-                                                padding: '3px 10px', 
-                                                borderRadius: '12px', 
-                                                background: desbloqueada ? 'rgba(0, 255, 136, 0.2)' : 'rgba(0, 255, 255, 0.1)',
-                                                color: desbloqueada ? '#00ff88' : '#00ffff',
-                                                border: desbloqueada ? '1px solid #00ff88' : '1px solid rgba(0, 255, 255, 0.3)',
-                                                fontWeight: 'bold',
-                                                whiteSpace: 'nowrap'
-                                            }}>
-                                                {desbloqueada ? 'DESBLOQUEADA' : 'BLOQUEADA'}
-                                            </span>
-                                        </div>
-                                        <p style={{ margin: 0, fontSize: '14px', color: '#b0c4de', lineHeight: '1.4' }}>{c.descricao}</p>
-                                    </div>
-                                </div>
-                            );
-                        })}
+            <main className={styles.page}>
+                <div className={styles.container}>
+                    <div className={styles.topo}>
+                        <button
+                            type="button"
+                            className={styles.voltar}
+                            onClick={() => navigate(-1)}
+                            aria-label="Voltar"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M19 12H5" />
+                                <path d="M12 19l-7-7 7-7" />
+                            </svg>
+                        </button>
                     </div>
-                )}
-            </div>
-        </div>
+
+                    <header className={styles.cabecalhoPagina}>
+                        <TituloConquistas />
+                        <SubtituloConquistas />
+                    </header>
+
+                    {loading ? (
+                        <p className={styles.estado} role="status">Carregando conquistas...</p>
+                    ) : (
+                        <>
+                            <section className={styles.progresso} aria-label="Progresso das conquistas" data-efeito="neon">
+                                <div className={styles.progressoTexto}>
+                                    <span><strong>{qtdDesbloqueadas}</strong> de {total} desbloqueadas</span>
+                                    <span>{percentual}%</span>
+                                </div>
+                                <div
+                                    className={styles.trilha}
+                                    role="progressbar"
+                                    aria-valuemin={0}
+                                    aria-valuemax={total}
+                                    aria-valuenow={qtdDesbloqueadas}
+                                >
+                                    <div className={styles.trilhaFundo} />
+                                    <div className={styles.trilhaPreenchida} style={{ width: `${percentual}%` }}>
+                                        {qtdDesbloqueadas > 0 && <span className={styles.viajante} />}
+                                    </div>
+                                    {/* metas: o nó N acende quando N conquistas foram desbloqueadas */}
+                                    {listaConquistas.map((c, i) => {
+                                        const aceso = i < qtdDesbloqueadas;
+                                        const proximo = i === qtdDesbloqueadas;
+                                        return (
+                                            <span
+                                                key={c.id}
+                                                className={`${styles.no} ${aceso ? styles.noAceso : ''} ${proximo ? styles.noProximo : ''}`}
+                                                style={{ left: `${((i + 1) / total) * 100}%`, '--i': i }}
+                                            />
+                                        );
+                                    })}
+                                </div>
+                            </section>
+
+                            <ul className={styles.lista} data-efeito="neon">
+                                {listaConquistas.map((c, idx) => {
+                                    const desbloqueada = estaDesbloqueada(c.codigo);
+                                    const mostrarCadeado = BLOQUEADAS_MANUALMENTE.includes(normalizarCodigo(c.codigo));
+
+                                    return (
+                                        <li
+                                            key={c.id}
+                                            className={`${styles.card} ${desbloqueada ? styles.cardAberto : ''}`}
+                                            style={{ '--i': idx }}
+                                        >
+                                            {/* fundo de circuito animado */}
+                                            <CircuitoCard />
+
+                                            {/* moldura animada: nós nos cantos + trilha de circuito no chanfro */}
+                                            <span className={styles.moldura} aria-hidden="true">
+                                                <span className={`${styles.noMoldura} ${styles.nmTl}`} />
+                                                <span className={`${styles.noMoldura} ${styles.nmBl}`} />
+                                                <span className={`${styles.noMoldura} ${styles.nmBr}`} />
+                                                <span className={styles.chanfro}>
+                                                    <span className={styles.chanfroLuz} />
+                                                </span>
+                                            </span>
+
+                                            <div className={`${styles.iconeWrap} ${desbloqueada ? styles.iconeWrapAberto : ''}`}>
+                                                <div className={`${styles.icone} ${desbloqueada ? '' : styles.iconeFechado}`}>
+                                                    <img
+                                                        src={c.icone}
+                                                        alt=""
+                                                        className={`${styles.imagem} ${desbloqueada ? '' : styles.imagemBloqueada}`}
+                                                        onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
+                                                    />
+                                                    {mostrarCadeado && (
+                                                        <span className={styles.cadeado} role="img" aria-label="Conquista bloqueada" data-efeito="icones">
+                                                            🔒
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            <div className={styles.corpo}>
+                                                <div className={styles.cabecalho}>
+                                                    <h2 className={`${styles.nome} ${desbloqueada ? styles.nomeAberto : ''}`}>
+                                                        {c.titulo}
+                                                    </h2>
+                                                    <span className={`${styles.selo} ${desbloqueada ? styles.seloAberto : ''}`}>
+                                                        {desbloqueada ? 'Desbloqueada' : 'Bloqueada'}
+                                                    </span>
+                                                </div>
+                                                <p className={styles.descricao}>{c.descricao}</p>
+                                            </div>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </>
+                    )}
+                </div>
+            </main>
+        </>
     );
 }
