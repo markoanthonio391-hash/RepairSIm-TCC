@@ -328,14 +328,14 @@ function CasoPadrao() {
 
         {estadoPc === 'ligado' && (
 
-          <button className={styles.btnDesligar}
+          <button className={`${styles.btnDesligar} ${styles.btnAcaoLateral}`}
             onClick={desligarPc}>
             DESLIGAR </button>
           )}
 
           {/* final do caso: o gabinete limpo fica aberto até o jogador fechar */}
           {estadoPc === 'concluido' && (
-          <button className={styles.btnDesligar} onClick={fecharGabineteFinal}>
+          <button className={`${styles.btnDesligar} ${styles.btnAcaoLateral}`} onClick={fecharGabineteFinal}>
             FECHAR GABINETE </button>
           )}
           
@@ -394,7 +394,7 @@ function CasoPadrao() {
                   itens.map(item => (
                     <div key={item.id_item} className={`${styles.item} ${estadoPc === 'manutencao'? styles.itemClicavel: ''}`} onClick={() => usarItem(item)}> {/*deixa os itens clicaveis */}
                       <img src={`http://localhost:3000${item.caminho_imagem}`} 
-                      className={styles.imgItem} alt={item.nome}/>
+                      className={`${styles.imgItem} ${tipoSelecionado === 'software' ? styles.imgItemSoftware : ''}`} alt={item.nome}/>
                     </div>
                   ))
                 )}

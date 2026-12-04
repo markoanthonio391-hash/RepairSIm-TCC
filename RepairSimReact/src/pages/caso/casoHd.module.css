@@ -6,9 +6,11 @@
 .btnLigar,
 .btnFecharGabinete {
     position: absolute;
-    left: 58%;
-    bottom: 5%;
-    transform: translateX(-50%);
+    top: calc(3% + 66px);
+    right: 2%;
+    left: auto;
+    bottom: auto;
+    transform: none;
     color: white;
     font-family: Unispace, monospace;
     font-weight: bold;

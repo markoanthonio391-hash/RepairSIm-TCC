@@ -132,7 +132,7 @@ html, body {
 /*AREA DO PC*/
 .pcContainer {
     position: absolute;
-    bottom: 5%; /*antes tava 15%, abaixei para fica em cima da bancada*/
+    bottom: 5%; /* sobe um pouco o monitor e o gabinete na bancada */
     left: 58%;
     transform: translateX(-50%);
     display: flex;
@@ -184,9 +184,11 @@ html, body {
 /*BOTÃO DESLIGAR*/
 .btnDesligar {
     position: absolute;
-    left: 58%;
-    bottom: 5%;
-    transform: translateX(-50%);
+    top: calc(3% + 66px);
+    right: 2%;
+    left: auto;
+    bottom: auto;
+    transform: none;
     background-color: #8b0000;
     border: 3px solid #ff4d4d;
     color: white;
@@ -442,3 +444,33 @@ html, body {
     
 }
 
+
+
+/* Ajustes pontuais solicitados: controles abaixo da pontuação e aviso mais baixo. */
+.mainContainer .btnAcaoLateral {
+    position: absolute;
+    top: calc(3% + 66px);
+    right: 2%;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    z-index: 10000;
+}
+
+.mensagem {
+    bottom: 2.5%;
+}
+
+/* O fundo branco é exclusivo das miniaturas de software. */
+.imgItemSoftware {
+    background-color: #fff;
+    border: 2px solid #fff;
+    padding: 3px;
+}
+
+@media (max-width: 700px) {
+    .mainContainer .btnAcaoLateral {
+        top: 82px;
+        right: 10px;
+    }
+}

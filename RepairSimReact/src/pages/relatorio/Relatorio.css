@@ -1,11 +1,11 @@
-/* Estas regras eram GLOBAIS (valiam em todas as telas depois de visitar o Relatório).
-   Agora valem só na tela do relatório: o relatorio.jsx coloca a classe "tela-relatorio" no body. */
+/* Relatório — visual alinhado ao tema da tela Resultado.
+   Mantém a estrutura e os nomes de classes já utilizados em relatorio.jsx. */
+
 .relatorio-container,
 .relatorio-container * {
   box-sizing: border-box;
 }
 
-/*Teste de Marko*/
 html:has(body.tela-relatorio),
 body.tela-relatorio {
   margin: 0;
@@ -14,251 +14,259 @@ body.tela-relatorio {
 }
 
 body.tela-relatorio {
-  margin: 0;
-  padding: 0;
-  font-family: Arial, Helvetica,sans-serif;
+  min-height: 100vh;
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
   overflow-y: auto;
-  background: 
-    radial-gradient(circle at 30% 20%, rgba(64, 130, 255, 0.15) 0%, transparent 50%),
-    radial-gradient(circle at 80% 80%, rgba(29, 78, 216, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at center, #0a1128 0%, #040814 100%);
-  color: #222222;
+  color: #e8f2ff;
+  background:
+    radial-gradient(circle at 18% 8%, rgba(47, 123, 255, 0.18), transparent 36%),
+    radial-gradient(circle at 88% 82%, rgba(0, 210, 255, 0.10), transparent 34%),
+    linear-gradient(145deg, #081326 0%, #040814 62%, #020611 100%);
 }
 
 .relatorio-container {
-  width: 100%;
-  min-height: 100vh;
-  background-color: #fff;
+  width: min(96%, 1160px);
+  min-height: calc(100vh - 40px);
   height: auto;
-}
-/*comentando todo esse bloco para teste
-body {
-  margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
-  /*background-color: #ffffff;
+  margin: 20px auto;
+  overflow: hidden;
+  color: #e8f2ff;
+  background: rgba(6, 18, 40, 0.92);
+  border: 1px solid rgba(95, 176, 255, 0.30);
+  border-radius: 14px;
+  box-shadow: 0 16px 46px rgba(0, 0, 0, 0.38), 0 0 24px rgba(47, 123, 255, 0.10);
 }
 
- Criar um container que ocupe toda a tela tenha fundo branco
-.relatorio-container{
-  width: 100%;
-  min-width: 100vh;
-  background-color: #fff;
-  min-height: 100vh;
+/* Cabeçalho */
+.relatorio-header {
+  min-height: 76px;
   height: auto;
-}
-*/
-
-/*Fim do teste*/
-
-/* Cabeçalho do relatório */
-.relatorio-header{
-  height:62px;
-  background-color:#4149c9;
-  color:white;
-  padding:10px 22px;
+  padding: 15px 24px;
+  color: #fff;
+  background: linear-gradient(110deg, #172f68 0%, #253d9b 58%, #164d78 100%);
+  border-bottom: 1px solid rgba(95, 176, 255, 0.42);
 }
 
-/* Personaliza o título (h1) do cabeçalho */
 .relatorio-header h1 {
-  margin:0;
-  font-size:20px;
-  font-weight: bold;
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
 }
 
-/* Ajusta o subtítulo/parágrafo no cabeçalho */
 .relatorio-header p {
-  margin: 3px 0 0;
-  font-size:12px;
+  margin: 4px 0 0;
+  color: #c8ddff;
+  font-size: 13px;
 }
 
-/* Parte da seções. Aqui cria um espaço entre o cabeçalho e o conteúdo principal */
-.relatorio-container main{
-  padding-top:17px;
+/* Conteúdo: continuam sendo as mesmas seções, apenas com aparência de painel */
+.relatorio-container main {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 18px 22px 10px;
 }
 
-/* Cria uma seção  destacada, com bordas cinzas, espaçamento interno e altura mínima */
-.relatorio-section{
-  margin: 0 0 9px;
-  border-top: 9px solid #858585;
-  border-bottom: 9px solid #858585;
-  padding: 10px 20px 12px;
-  min-height:130px;
+.relatorio-section {
+  min-height: 0;
+  margin: 0;
+  padding: 17px 19px 18px;
+  border: 1px solid rgba(95, 176, 255, 0.26);
+  border-radius: 11px;
+  background: linear-gradient(145deg, rgba(17, 37, 69, 0.88), rgba(7, 19, 42, 0.92));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 7px 20px rgba(0, 0, 0, 0.15);
 }
 
-/* Estiliza o título da seções no relatório */
-.relatorio-section h2{
-  margin: 0 0 14px;
-  color: #4a51bd;
-  font-size: 18px; 
-  font-weight:normal;
+.relatorio-section h2 {
+  margin: 0 0 13px;
+  color: #78caff;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
 }
 
-/* Parte da seção identificação tenha pelo menos 103px de altura*/
-.identificacao{
-  min-height:103px;
+.relatorio-section h3 {
+  margin: 15px 0 9px;
+  color: #d8eaff;
+  font-size: 14px;
+  font-weight: 700;
 }
-/* Organiza os campos de identificação lado a lado, com tamanhos  e espaçamentos definidos */
-.identificacao-grid{
-  display:grid;
-  grid-template-columns: 95px 95px 95px 100px;
-  column-gap: 23px;
+
+.identificacao {
+  min-height: 0;
+}
+
+.identificacao-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(135px, 220px));
+  column-gap: 16px;
+  row-gap: 12px;
   align-items: end;
 }
 
-/* Organiza cada campo em coluna, Títuo acima e o campo abaixo */
-.campo{
-  display:flex;
-  flex-direction:column;
+.campo {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
 }
 
-/* Estiliza o texto do rótulo de cada campo */
-.campo label{
+.campo label {
+  margin-bottom: 5px;
+  color: #afc8e8;
   font-size: 12px;
-  color: #333;
-  margin-bottom: 4px;
 }
 
-/* Estiliza o campo <input> para ficarem brancos,compactos e com borda cinza */
 .campo input {
-  height:25px;
   width: 100%;
-  border: 5px solid #c8c8c8;
-  outline:none;
-  background-color: white;
+  height: 36px;
+  padding: 0 9px;
+  border: 1px solid #385577;
+  border-radius: 6px;
+  outline: none;
+  color: #edf6ff;
+  background: rgba(3, 12, 28, 0.78);
+  font: inherit;
   font-size: 13px;
-  padding: 0 4px;
 }
 
-/*indica visualmente que o campo está em foco */
-.campo input:focus{
-  border-color:#777;
+.campo input:focus {
+  border-color: #55c7ff;
+  box-shadow: 0 0 0 2px rgba(85, 199, 255, 0.13);
 }
 
-/* Estiliza a área de texto (textarea) para ficar limpa, branca e redimensionável verticalmente */
 .relatorio-section textarea {
+  display: block;
   width: 100%;
-  height: 70px;
-  resize:vertical;
-  border:none;
-  outline:none;
-  background-color:white;
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 78px;
+  padding: 10px 11px;
+  resize: vertical;
+  border: 1px solid #304d70;
+  border-radius: 7px;
+  outline: none;
+  color: #e8f2ff;
+  background: rgba(3, 12, 28, 0.70);
+  font-family: inherit;
   font-size: 14px;
-  padding:4px;
+  line-height: 1.5;
 }
 
-/*mostra visualmente que o textarea está em foco*/
-.relatorio-section textarea:focus{
-  background-color: #fafafa;
+.relatorio-section textarea:focus {
+  border-color: #55c7ff;
+  background: rgba(4, 15, 34, 0.92);
+  box-shadow: 0 0 0 2px rgba(85, 199, 255, 0.11);
 }
 
-/* Rodapé/Botões organiza os elementos do rodapé lado a lado, centraizados e com espaçamentos.*/
+/* Itens selecionáveis */
+.itens-relatorio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.item-relatorio {
+  padding: 8px 13px;
+  border: 1px solid #385577;
+  border-radius: 7px;
+  color: #dcecff;
+  background: rgba(8, 24, 49, 0.90);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.item-relatorio:hover:not(:disabled) {
+  border-color: #5fb0ff;
+  background: rgba(26, 57, 100, 0.95);
+  transform: translateY(-1px);
+}
+
+.item-relatorio.selecionado {
+  border-color: #42c8ff;
+  color: #fff;
+  background: linear-gradient(135deg, #175ba9, #176f91);
+  box-shadow: 0 0 12px rgba(66, 200, 255, 0.18);
+}
+
+.item-relatorio:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+
+/* Resultado da avaliação do relatório */
+.resultado-relatorio {
+  margin: 2px 22px 18px;
+  padding: 20px;
+  border: 1px solid rgba(95, 176, 255, 0.55);
+  border-radius: 11px;
+  color: #e8f2ff;
+  background: linear-gradient(145deg, rgba(17, 43, 78, 0.98), rgba(6, 19, 42, 0.98));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+.resultado-relatorio h2 {
+  margin: 0 0 12px;
+  color: #7dd3fc;
+  font-size: 18px;
+}
+
+.resultado-relatorio h3 {
+  margin: 17px 0 8px;
+  color: #d8eaff;
+  font-size: 14px;
+}
+
+.resultado-relatorio p {
+  margin: 7px 0;
+  color: #d7e5f6;
+  line-height: 1.5;
+}
+
+.resultado-relatorio button,
+.relatorio-footer button {
+  min-height: 39px;
+  padding: 9px 19px;
+  border: 1px solid #55c7ff;
+  border-radius: 7px;
+  color: #fff;
+  background: linear-gradient(135deg, #185ca6, #147c9a);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(55, 174, 255, 0.16);
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.resultado-relatorio button:hover,
+.relatorio-footer button:hover:not(:disabled) {
+  filter: brightness(1.16);
+  transform: translateY(-1px);
+}
+
 .relatorio-footer {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 14px;
-  padding: 2px 7px 8px;
-}
-/*Estlizaçã o do botão */
-.relatorio-footer button {
-  height:38px;
-  border:none;
-  cursor:pointer;
-  font-size:13px;
-}
-/*=================================*/
-/*Adição teste*/
-/*=================================*/
-
-/* ITENS DO RELATÓRIO*/
-.itens-relatorio {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 12px;
+  padding: 0 22px 22px;
 }
 
-/* botão individual */
-.item-relatorio {
-    padding: 7px 12px;
-    border: 2px solid #c6c6c6;
-    background-color: white;
-    border-radius: 4px;
-    font-size: 13px;
-    cursor: pointer;
-    transition: 0.15s ease;
+.relatorio-footer button:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
-/* efeito ao passar o mouse */
-.item-relatorio:hover {
-    border-color: #4149c9;
-}
-
-/* item selecionado */
-.item-relatorio.selecionado {
-    background-color: #4149c9;
-    border-color: #4149c9;
-    color: white;
-}
-
-/* =====================================================
-   RESULTADO DA AVALIAÇÃO DO RELATÓRIO
-   ===================================================== */
-
-.resultado-relatorio {
-  margin: 20px;
-  padding: 20px;
-  border: 2px solid #4149c9;
-  border-radius: 8px;
-  background-color: #f4f6ff;
-  color: #222;
-}
-/* Título do resultado */
-
-.resultado-relatorio h2 {
-  margin-top: 0;
-  color: #4149c9;
-}
-
-/* Textos */
-
-.resultado-relatorio p {
-  margin: 6px 0;
-}
-
-/* Subtítulos */
-
-.resultado-relatorio h3 {
-  margin-top: 18px;
-  margin-bottom: 8px;
-  color: #333;
-}
-
-
-/* Botão continuar */
-.resultado-relatorio button {
-  margin-top: 20px;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 6px;
-  background-color: #4149c9;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.resultado-relatorio button:hover {
-  background-color: #3037a8;
-}
-
+/* Vídeos: preservam o comportamento que já existia */
 .tela-video {
   position: fixed;
   inset: 0;
-  background: #000;
+  z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  background: #000;
 }
 
 .video-tela {
@@ -269,12 +277,47 @@ body {
 
 .btn-pular {
   position: absolute;
-  bottom: 24px;
   right: 24px;
+  bottom: 24px;
   padding: 10px 24px;
   border: 1px solid #fff;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.5);
   color: #fff;
+  background: rgba(0, 0, 0, 0.5);
   cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .relatorio-container {
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+
+  .relatorio-container main {
+    padding: 13px 12px 8px;
+  }
+
+  .relatorio-header {
+    padding: 14px 16px;
+  }
+
+  .identificacao-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .relatorio-section {
+    padding: 14px;
+  }
+
+  .resultado-relatorio {
+    margin: 2px 12px 14px;
+  }
+
+  .relatorio-footer {
+    padding: 0 12px 16px;
+  }
 }
