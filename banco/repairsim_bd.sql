@@ -355,25 +355,25 @@ insert into instituicao (nome, codigo_convite) values
 
 -- inserts de ferramentas
 insert into itens (nome, tipo, caminho_imagem) values
-('Pasta termica','ferramenta','/imagens/itens/pasta_termica.jpeg'),
-('Chave de Fenda', 'ferramenta', '/imagens/itens/chave_philips.jpeg'),
-('Pincel', 'ferramenta', '/imagens/itens/pincel.jpeg'),
+('Pasta termica','ferramenta','/imagens/itens/pasta_termica.png'),
+('Chave de Fenda', 'ferramenta', '/imagens/itens/chave_philips.png'),
+('Pincel', 'ferramenta', '/imagens/itens/pincel.png'),
 ('Multimetro', 'ferramenta', '/imagens/itens/multimetro.webp');
 
 
 -- insert de pecas
 insert into itens (nome, tipo, caminho_imagem) values -- cabo sata duplicado, arrumar
-('Cabo SATA', 'peca', '/imagens/pecas/cabo_sata.jpeg'),
-('Cabo de fonte', 'peca', '/imagens/pecas/cabo_de_fonte.jpeg'),
+('Cabo SATA', 'peca', '/imagens/pecas/cabo_sata.png'),
+('Cabo de fonte', 'peca', '/imagens/pecas/cabo_de_fonte.png'),
 ('Cooler', 'peca', '/imagens/pecas/cooler.png'),
-('CPU', 'peca', '/imagens/pecas/cpu.jpeg'),
-('Drive de DVD', 'peca', '/imagens/pecas/drive_de_dvd_interno.jpg'),
-('Fonte', 'peca', '/imagens/pecas/fonte.jpeg'),
-('HD', 'peca', '/imagens/pecas/hd.jpeg'),
+('CPU', 'peca', '/imagens/pecas/cpu.png'),
+('Drive de DVD', 'peca', '/imagens/pecas/drive_de_dvd_interno.png'),
+('Fonte', 'peca', '/imagens/pecas/fonte.png'),
+('HD', 'peca', '/imagens/pecas/hd.png'),
 ('Memória ram', 'peca', '/imagens/pecas/memoria_ram.webp'),
-('Placa de vídeo', 'peca', '/imagens/pecas/placa_de_video.jpeg'),
-('Placa mãe', 'peca', '/imagens/pecas/placa_mae.jpeg'),
-('SSD', 'peca', '/imagens/pecas/ssd.jpeg');
+('Placa de vídeo', 'peca', '/imagens/pecas/placa_de_video.png'),
+('Placa mãe', 'peca', '/imagens/pecas/placa_mae.png'),
+('SSD', 'peca', '/imagens/pecas/ssd.png');
 
 -- insert de software
 insert into itens (nome, tipo, caminho_imagem) values
